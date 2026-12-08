@@ -1,3 +1,4 @@
+import { NorthStarHome } from "@/components/NorthStarHome";
 import Link from "next/link";
 import { db, schema } from "@/db/client";
 import { getTrip } from "@/lib/trip";
@@ -51,7 +52,7 @@ interface HomePageProps {
   searchParams: Promise<{ trip?: string; mode?: string }>;
 }
 
-export default async function HomePage({ searchParams }: HomePageProps) {
+async function LegacyHomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const trip = params.trip ? await getTrip(params.trip) : null;
   const mode = params.mode ?? "hotels";
@@ -334,4 +335,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </div>
     </div>
   );
+}
+
+export default async function HomePage(props: HomePageProps) {
+  const params = await props.searchParams;
+  if (params.trip || params.mode) return LegacyHomePage(props);
+  return <NorthStarHome />;
 }
